@@ -49,6 +49,8 @@ export function createMatch({ difficulty = 1, duration = 1, cupRound = 0, seed =
     particles: [],
     shake: 0,
     hitStop: 0,
+    ember: 0,
+    overloadT: 0,
     charge: 0, charging: false,
     stats: [
       { shots: 0, onTarget: 0, passes: 0, tackles: 0, possession: 0 },

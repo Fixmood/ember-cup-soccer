@@ -20,7 +20,9 @@ export function attachInput(canvas, toGameCoords) {
     input.keys.add(e.code);
   });
   window.addEventListener('keyup', (e) => input.keys.delete(e.code));
-  window.addEventListener('blur', () => input.keys.clear());
+  const clearAll = () => { input.keys.clear(); input.mouse.down = false; input.blurred = true; };
+  window.addEventListener('blur', clearAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearAll(); });
 
   canvas.addEventListener('mousemove', (e) => {
     const p = toGameCoords(e);

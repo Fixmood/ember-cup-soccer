@@ -32,8 +32,12 @@ function newMatch(cupRound) {
 
 function beginKickoff(kickTeam, sub = '') {
   resetKickoff(state, kickTeam);
+  // Strict state cleanup: no charge, hit-stop or celebration leaks across phases.
+  state.charging = false;
+  state.charge = 0;
+  state.hitStop = 0;
   state.phase = 'kickoff';
-  state.phaseT = 1.25;
+  state.phaseT = 0.9;
   showBanner(state, 'KICK OFF', sub, 1.6);
   if (state.clock === 0) showMessage(state, 'WASD move · Shift sprint · J pass · hold K to shoot', 4.5);
   announce(`Kick off. Ember FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
@@ -100,8 +104,13 @@ function humanActions(dt) {
 
   // Charged shot: hold K / X, release to strike. Aim with the mouse or movement.
   if (down('KeyK', 'KeyX') && mine) {
-    if (!state.charging) { state.charging = true; state.charge = 0.12; }
+    if (!state.charging) { state.charging = true; state.charge = 0.12; state.chargeCued = false; }
     state.charge = clamp(state.charge + dt * 1.25, 0, 1);
+    if (state.charge >= 1 && !state.chargeCued) {
+      state.chargeCued = true;
+      sfx.fullCharge();
+      showMessage(state, 'FULL POWER — release!', 0.8);
+    }
     state.aimPoint = { x: PITCH.right, y: clamp(input.mouse.y, GOAL.top + 6, GOAL.bottom - 6) };
   } else if (state.charging) {
     state.charging = false;
@@ -231,8 +240,27 @@ function update(rawDt) {
     return;
   }
 
+  if (input.blurred) {
+    input.blurred = false;
+    state.charging = false;
+    state.charge = 0;
+  }
+
   // Play.
   state.clock += dt;
+  // Ember Overload: passes, tackles and shots on target stoke the meter; at
+  // full it ignites for six seconds of extra pace and shot power.
+  if (state.overloadT > 0) {
+    state.overloadT = Math.max(0, state.overloadT - dt);
+    state.ember = clamp((state.overloadT / 6) * 100, 0, 100);
+  } else if (state.ember >= 100) {
+    state.overloadT = 6;
+    showBanner(state, 'EMBER OVERLOAD!', 'Pace and power up — strike now', 1.8);
+    sfx.overload();
+    burst(state, state.controlled.x, state.controlled.y, ['#ffd166', '#f2542d', '#fff3d6'], 60, 0.9, 60);
+  } else {
+    state.ember = Math.max(0, state.ember - dt * 0.8);
+  }
   humanActions(dt);
   const human = { move: moveVector(), sprint: down('ShiftLeft', 'ShiftRight') };
   const event = stepMatch(state, dt, human);
@@ -280,15 +308,32 @@ function setupShotScene(name) {
   state.controlled = carrier;
   carrier.stamina = 0.72;
   if (name === 'play') {
-    state.charging = true;
-    state.charge = 0.58;
-    burst(state, carrier.x + 26, carrier.y + 8, ['#ffd166', '#f2542d', '#fff3d6'], 26, 0.6, 90);
-    for (let i = 0; i < 14; i++) updateParticles(state, 1 / 60);
-    state.aimPoint = { x: PITCH.right, y: GOAL.top + 26 };
-    showMessage(state, 'Hold K to charge — release to shoot for the corner', 99);
+    // The strike has just left the boot: ember trail, keeper at full stretch.
+    state.overloadT = 4.2;
+    state.ember = 70;
+    state.ball.owner = null;
+    state.ball.shot = true;
+    state.ball.shooter = carrier;
+    state.ball.x = 1032; state.ball.y = 332; state.ball.z = 14;
+    state.ball.vx = 920; state.ball.vy = -70;
+    const gk = state.players.find((q) => q.team === 1 && q.role === 'GK');
+    gk.x = 1146; gk.y = 348; gk.dive = 1; gk.diveDir = -1;
+    for (let i = 0; i < 30; i++) {
+      state.particles.push({
+        x: 1032 - i * 7, y: 332 + i * 0.6 + (state.rng() - 0.5) * 12,
+        vx: -60, vy: (state.rng() - 0.5) * 30,
+        life: 0.5, age: i * 0.012, size: 3 + state.rng() * 5,
+        color: ['#ffd166', '#f2542d', '#fff3d6'][i % 3],
+        rot: 0, vr: 0, gravity: -40,
+      });
+    }
+    burst(state, carrier.x + 24, carrier.y + 8, ['#ffd166', '#f2542d', '#fff3d6'], 22, 0.55, 90);
+    for (let i = 0; i < 8; i++) updateParticles(state, 1 / 60);
+    showMessage(state, 'EMBER OVERLOAD — pace and power up!', 99);
   } else if (name === 'goal') {
     state.score = [3, 1];
     state.phase = 'goal';
+    state.phaseT = 2.7;
     state.ball.owner = null;
     state.ball.x = PITCH.right + 18; state.ball.y = GOAL.top + 30;
     state.lastScorer = carrier;

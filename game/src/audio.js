@@ -97,8 +97,17 @@ function noiseBurst({ dur = 0.2, gain = 0.2, freq = 900, q = 0.8, delay = 0, swe
 
 export const sfx = {
   kick(power = 0.5) {
-    tone({ from: 150 + power * 60, to: 55, dur: 0.12, gain: 0.25 + power * 0.3 });
+    tone({ from: 150 + power * 60, to: 48, dur: 0.16, gain: 0.3 + power * 0.35 });
+    tone({ from: 72, to: 40, dur: 0.2, gain: 0.18 + power * 0.22 });
     noiseBurst({ dur: 0.06, gain: 0.08 + power * 0.1, freq: 700 });
+  },
+  fullCharge() {
+    tone({ type: 'triangle', from: 880, dur: 0.09, gain: 0.12 });
+    tone({ type: 'triangle', from: 1320, dur: 0.14, gain: 0.1 });
+  },
+  overload() {
+    tone({ type: 'sawtooth', from: 220, to: 660, dur: 0.35, gain: 0.08 });
+    noiseBurst({ dur: 0.4, gain: 0.1, freq: 1200, swell: true });
   },
   pass() { tone({ from: 130, to: 60, dur: 0.09, gain: 0.16 }); },
   tackle() { noiseBurst({ dur: 0.16, gain: 0.16, freq: 380 }); },

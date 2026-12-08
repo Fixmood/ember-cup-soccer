@@ -15,6 +15,7 @@ function movePlayer(state, p, dt, human) {
   if (isHuman) {
     const sprinting = human.sprint && p.stamina > 0.04 && (human.move.x || human.move.y);
     maxSpeed *= sprinting ? 1.30 : 1.0;
+    if (state.overloadT > 0) maxSpeed *= 1.12;
     if (state.ball.owner === p) maxSpeed *= sprinting ? 0.98 : 0.92;
     desiredX = human.move.x * maxSpeed;
     desiredY = human.move.y * maxSpeed;
@@ -103,7 +104,10 @@ function goalkeeperPlay(state, dt) {
       gk.diveDir = b.y < gk.y ? -1 : 1;
       if (state.rng() < saveChance) {
         gk.saveCd = 0.8;
-        if (b.shot) state.stats[b.shooter.team].onTarget++;
+        if (b.shot) {
+          state.stats[b.shooter.team].onTarget++;
+          if (b.shooter.team === 0) state.ember = clamp(state.ember + 15, 0, 100);
+        }
         if (speed < 640) {
           captureBall(state, gk);
           showBanner(state, 'SAVED!', `${state.kits[gk.team].name} keeper holds it`, 1.4);
@@ -182,6 +186,7 @@ function ballOutOfPlay(state) {
 function goalScored(state, team) {
   const b = state.ball;
   state.score[team]++;
+  if (team === 0) state.ember = clamp(state.ember + 25, 0, 100);
   if (b.shooter && b.shooter.team === team) state.stats[team].onTarget++;
   state.lastScorer = b.shooter || null;
   b.vx *= 0.25; b.vy *= 0.25; // nestle in the net
@@ -231,6 +236,16 @@ function stepBall(state, dt) {
     b.vx = p.vx; b.vy = p.vy;
     b.z = 0; b.vz = 0;
     b.spin += Math.hypot(p.vx, p.vy) * dt * 0.04;
+    // Ember Overload: the carrier burns a flame trail.
+    if (p.team === 0 && state.overloadT > 0 && state.rng() < dt * 46) {
+      state.particles.push({
+        x: p.x - Math.cos(p.dir) * 14, y: p.y + 8,
+        vx: -p.vx * 0.3 + (state.rng() - 0.5) * 36, vy: -46 - state.rng() * 44,
+        life: 0.42, age: 0, size: 4 + state.rng() * 5,
+        color: ['#ffd166', '#f2542d', '#ff8c42'][Math.floor(state.rng() * 3)],
+        rot: 0, vr: 0, gravity: -120,
+      });
+    }
     // Grass puffs at a sprinting carrier's heels.
     if (p.sprinting && state.rng() < dt * 22) {
       state.particles.push({
@@ -294,6 +309,7 @@ function stepBall(state, dt) {
         // A completed pass answers with a soft ring at the receiver's feet.
         if (b.intended === p && p.team === 0) {
           burst(state, p.x, p.y + 12, ['#a7f3d0', '#ffffff'], 7, 0.32, 40);
+          state.ember = clamp(state.ember + 12, 0, 100);
         }
         captureBall(state, p);
         return null;
@@ -321,7 +337,15 @@ export function stepMatch(state, dt, human) {
   separatePlayers(state);
   const ownerTeam = state.ball.owner ? state.ball.owner.team : -1;
   if (ownerTeam >= 0) state.stats[ownerTeam].possession += dt;
-  return stepBall(state, dt);
+  // Substep a fast ball so a struck shot can never tunnel through the line,
+  // a post, or the keeper between frames.
+  const ballSpeed = Math.hypot(state.ball.vx, state.ball.vy);
+  const steps = state.ball.owner ? 1 : ballSpeed > 760 ? 4 : ballSpeed > 460 ? 2 : 1;
+  for (let i = 0; i < steps; i++) {
+    const event = stepBall(state, dt / steps);
+    if (event) return event;
+  }
+  return null;
 }
 
 // Crowd excitement from ball position and speed.

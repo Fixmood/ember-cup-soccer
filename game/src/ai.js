@@ -39,9 +39,11 @@ function goalkeeperTarget(state, p) {
   }
   // Track the ball's angle, stepping out when it is close and loose.
   const threat = clamp(1 - dist(b.x, b.y, lineX, PITCH.cy) / 620, 0, 1);
-  const out = 10 + threat * 46;
+  const out = 10 + threat * 52;
   const x = p.team === 0 ? lineX + out : lineX - out;
-  const y = clamp(PITCH.cy + (b.y - PITCH.cy) * (0.42 + threat * 0.34), GOAL.top - 26, GOAL.bottom + 26);
+  // Stand on the bisector between ball and goal centre, narrowing the angle.
+  const bisect = clamp(0.46 + threat * 0.36, 0, 0.86);
+  const y = clamp(PITCH.cy + (b.y - PITCH.cy) * bisect, GOAL.top - 26, GOAL.bottom + 26);
   return { x, y };
 }
 

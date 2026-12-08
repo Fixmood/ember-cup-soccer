@@ -14,6 +14,8 @@ Ember Cup is an original seven-a-side browser soccer game with an ember-lit stad
 
 Shape moves with passes and through balls — teammates make support runs to open lanes, and a completed pass answers with a ring at the receiver's feet. Defend by pressing: opponents intercept your dribble path rather than chasing your heels, screen passing lanes on Legend, and tackle when you dawdle. Sprinting drains stamina (watch the arc at your player's feet), and holding the shot button charges a strike with an aim line, a filling charge arc, and a power bar — release to fire for the corner. Shots, tackles, saves and goals land with a brief hit-stop slow-motion beat, ember shot trails, grass-kick particles, a bulging net, and a skippable celebration with confetti, the scorer's number, and the new score.
 
+**Ember Overload** is the signature hook: completed passes, tackles won and shots on target stoke the EMBER meter, and at full it ignites for six seconds of extra pace, a flame trail, and heavier shots — a reason to keep the ball moving and press with intent.
+
 The full match frame is here: live scoreboard and 90-minute clock, cup-round HUD, mini radar, throw-ins, corners, goal kicks, diving goalkeepers who hold or parry, posts, golden goal with a fiery vignette when a knockout match is level, and full-time stats (shots, on target, passes, tackles, possession). Win the final and Ember FC lift the cup.
 
 ## Difficulty

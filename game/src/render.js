@@ -154,7 +154,8 @@ function drawGoal(ctx, state, side) {
   const inNet = state.phase === 'goal'
     && (side === 0 ? b.x < PITCH.x : b.x > PITCH.right)
     && b.y > GOAL.top && b.y < GOAL.bottom;
-  const bulgeAt = (y) => (inNet ? 13 * Math.exp(-(((y - b.y) / 42) ** 2)) : 0);
+  const tremor = inNet ? 1 + Math.sin(state.time * 34) * 0.22 * clamp(state.phaseT / 3, 0, 1) : 1;
+  const bulgeAt = (y) => (inNet ? 13 * tremor * Math.exp(-(((y - b.y) / 42) ** 2)) : 0);
   // Net.
   ctx.fillStyle = 'rgba(240,248,255,0.30)';
   ctx.fillRect(x0, GOAL.top, GOAL.depth, GOAL.mouth);
@@ -403,14 +404,31 @@ function drawHud(ctx, state) {
   roundRect(ctx, 26, VIEW.h - 64, 230, 44, 10);
   ctx.fill();
   ctx.fillStyle = '#dfe6f2';
+  // Ember meter: stoke it with passes, tackles and shots on target.
+  ctx.font = `800 12px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = state.overloadT > 0 ? '#ffd166' : '#ffb703';
+  ctx.fillText(state.overloadT > 0 ? 'EMBER OVERLOAD!' : 'EMBER', 40, VIEW.h - 110);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  roundRect(ctx, 40, VIEW.h - 102, 200, 10, 5);
+  ctx.fill();
+  const emberGrad = ctx.createLinearGradient(40, 0, 240, 0);
+  emberGrad.addColorStop(0, '#f2542d');
+  emberGrad.addColorStop(1, '#ffd166');
+  ctx.fillStyle = emberGrad;
+  if (state.ember > 0.5) {
+    roundRect(ctx, 40, VIEW.h - 102, 200 * clamp(state.ember / 100, 0, 1), 10, 5);
+    ctx.fill();
+  }
   ctx.font = `700 12px ${FONT}`;
   ctx.textAlign = 'left';
-  ctx.fillText('STAMINA', 40, VIEW.h - 50);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('STAMINA', 40, VIEW.h - 78);
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  roundRect(ctx, 40, VIEW.h - 42, 200, 10, 5);
+  roundRect(ctx, 40, VIEW.h - 70, 200, 10, 5);
   ctx.fill();
   ctx.fillStyle = p.stamina > 0.25 ? '#57cc99' : '#ef476f';
-  roundRect(ctx, 40, VIEW.h - 42, 200 * clamp(p.stamina, 0, 1), 10, 5);
+  roundRect(ctx, 40, VIEW.h - 70, 200 * clamp(p.stamina, 0, 1), 10, 5);
   ctx.fill();
   if (state.charging) {
     ctx.fillStyle = 'rgba(10,13,28,0.85)';
@@ -478,7 +496,7 @@ function drawBanner(ctx, state) {
   const t = clamp(state.bannerT, 0, 1);
   const scale = 1 + clamp(state.bannerT - 2.5, 0, 0.4) * 0.85;
   ctx.save();
-  ctx.translate(VIEW.w / 2, 300);
+  ctx.translate(VIEW.w / 2, state.banner.startsWith('GOAL') ? 238 : 300);
   ctx.scale(scale, scale);
   ctx.globalAlpha = clamp(state.bannerT * 1.6, 0, 1);
   ctx.textAlign = 'center';
@@ -545,6 +563,7 @@ function drawTitle(ctx, state) {
   ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  drawTrophy(ctx, VIEW.w / 2, 58);
   ctx.font = `900 96px ${FONT}`;
   ctx.lineWidth = 14;
   ctx.strokeStyle = 'rgba(10,13,28,0.9)';
@@ -571,12 +590,11 @@ function drawTitle(ctx, state) {
   ctx.font = `700 17px ${FONT}`;
   ctx.fillStyle = '#ffffff';
   const lines = [
-    'Move  WASD / Arrows        Sprint  Shift (watch stamina)',
-    'Pass  J / Z        Through ball  L / C        Switch player  Space',
-    'Shoot  hold & release K / X — aim with movement or the mouse, click to shoot',
-    'Tackle  J / Z when defending        Pause  P        Mute  M',
+    'Move  WASD        Sprint  Shift        Pass  J        Through  L        Switch  Space',
+    'Shoot  hold & release K — aim with mouse or movement, click to shoot',
+    'Tackle  J defending        Stoke EMBER with passes & tackles to ignite OVERLOAD',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, VIEW.w / 2, 314 + i * 26));
+  lines.forEach((line, i) => ctx.fillText(line, VIEW.w / 2, 322 + i * 30));
 
   ctx.font = `800 15px ${FONT}`;
   ctx.fillStyle = '#ffd166';
@@ -746,6 +764,12 @@ export function render(ctx, state) {
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   }
+  // Stadium light: a soft centre spotlight falling off to dark corners.
+  const spot = ctx.createRadialGradient(VIEW.w / 2, VIEW.h / 2, VIEW.h * 0.3, VIEW.w / 2, VIEW.h / 2, VIEW.w * 0.66);
+  spot.addColorStop(0, 'rgba(255,240,200,0.05)');
+  spot.addColorStop(1, 'rgba(4,6,16,0.30)');
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   if (state.phase !== 'title') drawHud(ctx, state);
   drawBanner(ctx, state);
   if (state.phase === 'title') drawTitle(ctx, state);
