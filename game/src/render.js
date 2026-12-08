@@ -90,7 +90,7 @@ function drawStadium(ctx, state) {
   });
 }
 
-function drawPitch(ctx) {
+function drawPitch(ctx, state) {
   // Mowing stripes.
   const stripes = 12;
   for (let i = 0; i < stripes; i++) {
@@ -141,23 +141,33 @@ function drawPitch(ctx) {
       ctx.arc(gx, cy, 14, a0, a1, (dir > 0) === (cy === PITCH.y));
       ctx.stroke();
     }
-    drawGoal(ctx, side);
+    drawGoal(ctx, state, side);
   }
 }
 
-function drawGoal(ctx, side) {
+function drawGoal(ctx, state, side) {
   const gx = side === 0 ? PITCH.x : PITCH.right;
   const dir = side === 0 ? -1 : 1; // net extends outward
   const x0 = Math.min(gx, gx + dir * GOAL.depth);
+  // The net bulges around the ball while it nestles after a goal.
+  const b = state.ball;
+  const inNet = state.phase === 'goal'
+    && (side === 0 ? b.x < PITCH.x : b.x > PITCH.right)
+    && b.y > GOAL.top && b.y < GOAL.bottom;
+  const bulgeAt = (y) => (inNet ? 13 * Math.exp(-(((y - b.y) / 42) ** 2)) : 0);
   // Net.
   ctx.fillStyle = 'rgba(240,248,255,0.30)';
   ctx.fillRect(x0, GOAL.top, GOAL.depth, GOAL.mouth);
   ctx.strokeStyle = 'rgba(255,255,255,0.45)';
   ctx.lineWidth = 1;
   for (let i = 1; i < 5; i++) {
+    const lx = x0 + (GOAL.depth / 5) * i;
     ctx.beginPath();
-    ctx.moveTo(x0 + (GOAL.depth / 5) * i, GOAL.top);
-    ctx.lineTo(x0 + (GOAL.depth / 5) * i, GOAL.bottom);
+    for (let j = 0; j <= 12; j++) {
+      const y = GOAL.top + (GOAL.mouth / 12) * j;
+      const x = lx + dir * bulgeAt(y) * (i / 5);
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
     ctx.stroke();
   }
   for (let i = 1; i < 9; i++) {
@@ -581,6 +591,44 @@ function drawTitle(ctx, state) {
   }
 }
 
+// The Ember Cup itself: a gold cup with an ember gem, drawn for champions.
+function drawTrophy(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const gold = ctx.createLinearGradient(0, -34, 0, 30);
+  gold.addColorStop(0, '#ffe9a3');
+  gold.addColorStop(0.55, '#f5b921');
+  gold.addColorStop(1, '#c47f0a');
+  ctx.fillStyle = gold;
+  ctx.strokeStyle = '#8a5a06';
+  ctx.lineWidth = 2;
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(dir * 30, -14, 13, dir > 0 ? -1.2 : Math.PI - 1.9, dir > 0 ? 1.9 : Math.PI + 1.2, dir < 0);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-30, -32);
+  ctx.lineTo(30, -32);
+  ctx.quadraticCurveTo(28, 6, 8, 14);
+  ctx.lineTo(-8, 14);
+  ctx.quadraticCurveTo(-28, 6, -30, -32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillRect(-4, 14, 8, 12);
+  roundRect(ctx, -18, 26, 36, 8, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f2542d';
+  ctx.beginPath();
+  ctx.moveTo(0, -20);
+  ctx.quadraticCurveTo(9, -8, 0, 2);
+  ctx.quadraticCurveTo(-9, -8, 0, -20);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawFulltime(ctx, state) {
   ctx.fillStyle = 'rgba(6,8,20,0.62)';
   ctx.fillRect(0, 0, VIEW.w, VIEW.h);
@@ -595,6 +643,7 @@ function drawFulltime(ctx, state) {
   ctx.strokeText(title, VIEW.w / 2, 150);
   ctx.fillStyle = champion || won ? '#ffd166' : '#ffffff';
   ctx.fillText(title, VIEW.w / 2, 150);
+  if (champion) drawTrophy(ctx, VIEW.w / 2, 84);
   ctx.font = `900 54px ${FONT}`;
   ctx.fillStyle = '#ffffff';
   ctx.fillText(`${state.kits[0].name}  ${state.score[0]} - ${state.score[1]}  ${state.kits[1].name}`, VIEW.w / 2, 228);
@@ -657,7 +706,7 @@ export function render(ctx, state) {
     ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
   }
   drawStadium(ctx, state);
-  drawPitch(ctx);
+  drawPitch(ctx, state);
 
   // Aim arrow while charging a shot.
   if (state.charging && state.ball.owner === state.controlled) {

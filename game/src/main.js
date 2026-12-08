@@ -297,6 +297,9 @@ function setupShotScene(name) {
     for (let i = 0; i < 26; i++) updateParticles(state, 1 / 60);
     showBanner(state, 'GOAL!', 'No. 9 scores for Ember FC · 3 - 1', 99);
   } else if (name === 'fulltime') {
+    state.cupRound = 2;
+    state.foe = CUP_ROUNDS[2];
+    state.kits[1] = { name: CUP_ROUNDS[2].foe, short: CUP_ROUNDS[2].short, shirt: CUP_ROUNDS[2].shirt, shirtDark: CUP_ROUNDS[2].shirtDark, trim: CUP_ROUNDS[2].trim, shorts: CUP_ROUNDS[2].shorts };
     state.score = [3, 1];
     state.clock = state.matchSeconds;
     state.stats = [

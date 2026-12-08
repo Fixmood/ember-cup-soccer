@@ -21,7 +21,10 @@ function movePlayer(state, p, dt, human) {
     p.stamina = clamp(p.stamina + (sprinting ? -0.34 : 0.16) * dt, 0, 1);
     p.sprinting = sprinting;
   } else {
-    if (p.team === 1) maxSpeed *= state.difficulty.aiSpeed + state.foe.boost;
+    if (p.team === 1) {
+      maxSpeed *= state.difficulty.aiSpeed + state.foe.boost;
+      if (state.ball.owner === p) maxSpeed *= state.foe.counter ?? 1;
+    }
     if (state.ball.owner === p) maxSpeed *= 0.95;
     const dx = p.target.x - p.x, dy = p.target.y - p.y;
     const d = Math.hypot(dx, dy);
@@ -287,7 +290,14 @@ function stepBall(state, dt) {
         ? (p.team === 0 ? [700, 620, 560][state.difficultyIdx] : 610)
         : 450;
       const canTrap = speed < trapLimit;
-      if (canTrap) { captureBall(state, p); return null; }
+      if (canTrap) {
+        // A completed pass answers with a soft ring at the receiver's feet.
+        if (b.intended === p && p.team === 0) {
+          burst(state, p.x, p.y + 12, ['#a7f3d0', '#ffffff'], 7, 0.32, 40);
+        }
+        captureBall(state, p);
+        return null;
+      }
       if (speed >= 470) {
         // Blocked: ricochet off the defender.
         const ang = Math.atan2(b.y - p.y, b.x - p.x) + (state.rng() - 0.5) * 0.7;

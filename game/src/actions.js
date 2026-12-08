@@ -82,7 +82,7 @@ export function shootBall(state, player, power, aimY = null) {
 export function tackle(state, player) {
   const b = state.ball;
   if (player.tackleCd > 0 || player.role === 'GK') return 'missed';
-  player.tackleCd = 0.85;
+  player.tackleCd = 0.85 * (player.team === 1 ? (state.foe.tackleCd ?? 1) : 1);
   const carrier = b.owner;
   const lunge = 300;
   const tx = carrier ? carrier.x : b.x;

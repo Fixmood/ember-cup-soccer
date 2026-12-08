@@ -56,7 +56,7 @@ function foeCarrier(state, p, dt) {
   const presser = nearestOutfield(state, 0, p.x, p.y);
   const pressD = presser ? dist(p.x, p.y, presser.x, presser.y) : 999;
 
-  const shootRange = 295 * diff.aiShot + boost * 200;
+  const shootRange = (295 * diff.aiShot + boost * 200) * (state.foe.counter ?? 1);
   if (dGoal < shootRange && Math.abs(p.y - PITCH.cy) < 300 && state.rng() < dt * 4) {
     const power = clamp(0.42 + dGoal / 760 + state.rng() * 0.22, 0.38, 0.9);
     const aimError = (state.rng() - 0.5) * (1.15 - diff.aiShot) * 130;

@@ -32,9 +32,9 @@ export const TEAMS = [
 
 // Cup opponents get sharper each round; kits change so a run feels like a journey.
 export const CUP_ROUNDS = [
-  { label: 'Quarter-final', foe: 'Harbor Tide', short: 'TID', shirt: '#0e7c86', shirtDark: '#0a5c64', trim: '#e8fbff', shorts: '#f4f6f8', boost: 0 },
-  { label: 'Semi-final', foe: 'Granite Rovers', short: 'GRN', shirt: '#5b5f97', shirtDark: '#43466e', trim: '#ffc8dd', shorts: '#1d1e2c', boost: 0.06 },
-  { label: 'The Final', foe: 'Velvet Comets', short: 'VEL', shirt: '#7b2d8b', shirtDark: '#5c1f68', trim: '#ffe45e', shorts: '#14101f', boost: 0.12 },
+  { label: 'Quarter-final', foe: 'Harbor Tide', short: 'TID', shirt: '#0e7c86', shirtDark: '#0a5c64', trim: '#e8fbff', shorts: '#f4f6f8', boost: 0, style: 'balanced', tackleCd: 1, counter: 1 },
+  { label: 'Semi-final', foe: 'Granite Rovers', short: 'GRN', shirt: '#5b5f97', shirtDark: '#43466e', trim: '#ffc8dd', shorts: '#1d1e2c', boost: 0.06, style: 'physical', tackleCd: 0.62, counter: 0.94 },
+  { label: 'The Final', foe: 'Velvet Comets', short: 'VEL', shirt: '#7b2d8b', shirtDark: '#5c1f68', trim: '#ffe45e', shorts: '#14101f', boost: 0.12, style: 'counter', tackleCd: 0.9, counter: 1.14 },
 ];
 
 export const DIFFICULTY = [
