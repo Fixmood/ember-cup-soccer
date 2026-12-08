@@ -68,13 +68,19 @@ function foeCarrier(state, p, dt) {
   }
   if (p.decideT <= 0) {
     p.decideT = 0.45 + state.rng() * 0.5;
-    if (pressD < 95 && state.rng() < 0.75) {
+    // Team identity: Harbor circulate, Granite drive through contact, Velvet
+    // play the early vertical ball and sprint onto it.
+    const style = state.foe.style;
+    const passWhenPressed = style === 'balanced' ? 0.92 : style === 'counter' ? 0.7 : 0.45;
+    const throughChance = style === 'counter' ? 0.62 : 0.3;
+    const recycleChance = style === 'balanced' ? 0.42 : style === 'counter' ? 0.3 : 0.12;
+    if (pressD < 95 && state.rng() < passWhenPressed) {
       const aim = { x: -0.8, y: (state.rng() - 0.5) * 1.4 };
-      if (passBall(state, p, aim, { through: state.rng() < 0.3 })) return;
+      if (passBall(state, p, aim, { through: state.rng() < throughChance })) return;
     }
-    if (state.rng() < 0.22) {
+    if (state.rng() < recycleChance) {
       const aim = { x: -1, y: (state.rng() - 0.5) * 1.8 };
-      if (passBall(state, p, aim)) return;
+      if (passBall(state, p, aim, { through: style === 'counter' && state.rng() < 0.5 })) return;
     }
   }
   // Dribble toward goal, veering away from the nearest presser.
@@ -113,7 +119,9 @@ export function planTargets(state, dt) {
   if (ownerTeam === 0) {
     const foes = teamPlayers(state, 1).filter((p) => p.role !== 'GK')
       .sort((a, c) => dist(a.x, a.y, b.x, b.y) - dist(c.x, c.y, b.x, b.y));
-    for (let i = 0; i < Math.min(diff.press, foes.length); i++) pressers.add(foes[i]);
+    // Granite's physical style sends an extra presser; Harbor stay patient.
+    const pressCount = diff.press + (state.foe.style === 'physical' ? 1 : 0);
+    for (let i = 0; i < Math.min(pressCount, foes.length); i++) pressers.add(foes[i]);
   }
 
   for (const p of state.players) {

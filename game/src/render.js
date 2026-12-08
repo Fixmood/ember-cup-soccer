@@ -79,14 +79,20 @@ function drawStadium(ctx, state) {
   const bw = (PITCH.w + 56) / boards.length;
   boards.forEach((text, i) => {
     const x = PITCH.x - 28 + i * bw;
-    ctx.fillStyle = i % 2 ? '#f2542d' : '#13294b';
-    ctx.fillRect(x, PITCH.y - 30, bw - 3, 24);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(text, x + bw / 2, PITCH.y - 17);
-    ctx.fillStyle = i % 2 ? '#13294b' : '#f2542d';
-    ctx.fillRect(x, PITCH.bottom + 6, bw - 3, 24);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(boards[(i + 3) % boards.length], x + bw / 2, PITCH.bottom + 19);
+    // Leave gaps where the HUD lives: top-centre message pill, bottom-left
+    // ember/stamina bars, bottom-right radar. No text ever overlaps.
+    if (i !== 2 && i !== 3) {
+      ctx.fillStyle = i % 2 ? '#f2542d' : '#13294b';
+      ctx.fillRect(x, PITCH.y - 30, bw - 3, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, x + bw / 2, PITCH.y - 17);
+    }
+    if (i !== 0 && i !== 1 && i !== 5) {
+      ctx.fillStyle = i % 2 ? '#13294b' : '#f2542d';
+      ctx.fillRect(x, PITCH.bottom + 6, bw - 3, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(boards[(i + 3) % boards.length], x + bw / 2, PITCH.bottom + 19);
+    }
   });
 }
 

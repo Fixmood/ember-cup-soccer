@@ -20,7 +20,13 @@ export function attachInput(canvas, toGameCoords) {
     input.keys.add(e.code);
   });
   window.addEventListener('keyup', (e) => input.keys.delete(e.code));
-  const clearAll = () => { input.keys.clear(); input.mouse.down = false; input.blurred = true; };
+  const clearAll = () => {
+    input.keys.clear();
+    input.pressed.clear();
+    input.mouse.down = false;
+    input.mouse.clicked = false;
+    input.blurred = true;
+  };
   window.addEventListener('blur', clearAll);
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearAll(); });
 
@@ -30,6 +36,7 @@ export function attachInput(canvas, toGameCoords) {
     input.mouse.y = p.y;
   });
   canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return; // left button only: no right/middle-click shots
     const p = toGameCoords(e);
     input.mouse.x = p.x;
     input.mouse.y = p.y;

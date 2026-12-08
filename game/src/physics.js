@@ -162,8 +162,8 @@ function ballOutOfPlay(state) {
   const b = state.ball;
   // Goals first.
   const inMouth = b.y > GOAL.top && b.y < GOAL.bottom;
-  if (b.x > PITCH.right + 6 && inMouth && b.z < 46) return goalScored(state, 0);
-  if (b.x < PITCH.x - 6 && inMouth && b.z < 46) return goalScored(state, 1);
+  if (b.x > PITCH.right + 4 && inMouth && b.z < 46) return goalScored(state, 0);
+  if (b.x < PITCH.x - 4 && inMouth && b.z < 46) return goalScored(state, 1);
 
   if (b.y < PITCH.y - 4 || b.y > PITCH.bottom + 4) {
     const team = 1 - b.lastTouch;
@@ -256,6 +256,11 @@ function stepBall(state, dt) {
       });
     }
     // Dribbling over a line is out of play (or a goal) just like a loose ball.
+    // A legal goal is judged first, at the same threshold, so carrying the
+    // ball into the net always counts.
+    const inMouth = b.y > GOAL.top && b.y < GOAL.bottom;
+    if (inMouth && b.x > PITCH.right + 4) { b.owner = null; b.shooter = p; return goalScored(state, 0); }
+    if (inMouth && b.x < PITCH.x - 4) { b.owner = null; b.shooter = p; return goalScored(state, 1); }
     if (b.x < PITCH.x - 4 || b.x > PITCH.right + 4 || b.y < PITCH.y - 4 || b.y > PITCH.bottom + 4) {
       b.owner = null;
       b.lastTouch = p.team;
