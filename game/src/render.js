@@ -502,12 +502,12 @@ function drawBanner(ctx, state) {
   const t = clamp(state.bannerT, 0, 1);
   const scale = 1 + clamp(state.bannerT - 2.5, 0, 0.4) * 0.85;
   ctx.save();
-  ctx.translate(VIEW.w / 2, state.banner.startsWith('GOAL') ? 238 : 300);
+  ctx.translate(VIEW.w / 2, state.banner.startsWith('GOAL') ? 214 : 300);
   ctx.scale(scale, scale);
   ctx.globalAlpha = clamp(state.bannerT * 1.6, 0, 1);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `900 84px ${FONT}`;
+  ctx.font = `900 ${state.banner.startsWith('GOAL') ? 64 : 84}px ${FONT}`;
   ctx.lineWidth = 12;
   ctx.strokeStyle = 'rgba(10,13,28,0.85)';
   ctx.strokeText(state.banner, 0, 0);

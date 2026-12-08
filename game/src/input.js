@@ -4,7 +4,7 @@
 export const input = {
   keys: new Set(),
   pressed: new Set(),
-  mouse: { x: 640, y: 384, down: false, clicked: false },
+  mouse: { x: 640, y: 384, down: false, clicked: false, active: false },
 };
 
 const GAME_KEYS = new Set([
@@ -31,6 +31,7 @@ export function attachInput(canvas, toGameCoords) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearAll(); });
 
   canvas.addEventListener('mousemove', (e) => {
+    input.mouse.active = true; // only a real mouse move counts as aiming
     const p = toGameCoords(e);
     input.mouse.x = p.x;
     input.mouse.y = p.y;

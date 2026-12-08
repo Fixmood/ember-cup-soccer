@@ -111,12 +111,15 @@ function humanActions(dt) {
       sfx.fullCharge();
       showMessage(state, 'FULL POWER — release!', 0.8);
     }
-    state.aimPoint = { x: PITCH.right, y: clamp(input.mouse.y, GOAL.top + 6, GOAL.bottom - 6) };
+    const mv = moveVector();
+    state.aimPoint = input.mouse.active && input.mouse.x > p.x
+      ? { x: PITCH.right, y: clamp(input.mouse.y, GOAL.top + 6, GOAL.bottom - 6) }
+      : { x: PITCH.right, y: clamp(PITCH.cy + mv.y * 54, GOAL.top + 6, GOAL.bottom - 6) };
   } else if (state.charging) {
     state.charging = false;
     if (mine) {
       const move = moveVector();
-      const aimY = input.mouse.x > p.x
+      const aimY = input.mouse.active && input.mouse.x > p.x
         ? clamp(input.mouse.y, GOAL.top + 8, GOAL.bottom - 8)
         : clamp(PITCH.cy + move.y * 54, GOAL.top + 8, GOAL.bottom - 8);
       shootBall(state, p, state.charge, aimY);
@@ -335,7 +338,9 @@ function setupShotScene(name) {
     state.phase = 'goal';
     state.phaseT = 2.7;
     state.ball.owner = null;
-    state.ball.x = PITCH.right + 18; state.ball.y = GOAL.top + 30;
+    state.ball.x = PITCH.right + 26; state.ball.y = GOAL.top + 34;
+    const beatenGk = state.players.find((q) => q.team === 1 && q.role === 'GK');
+    beatenGk.x = 1128; beatenGk.y = 438; beatenGk.dive = 1; beatenGk.diveDir = 1;
     state.lastScorer = carrier;
     for (const p of state.players) if (p.team === 0) p.celebrate = 1;
     burst(state, state.ball.x, state.ball.y, ['#f2542d', '#ffd166', '#ffffff', '#57cc99'], 150, 1.15);
