@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Cup — Seven-a-Side Soccer</title>
+<meta name="description" content="Ember Cup: an original seven-a-side browser soccer game. Pass, press, charge your shot, and win three matches to lift the cup.">
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #0b0e20;
+    display: grid; place-items: center;
+  }
+  #game {
+    display: block; touch-action: none; cursor: crosshair;
+    box-shadow: 0 18px 70px rgba(0, 0, 0, 0.65);
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Ember Cup soccer game. Move with WASD or arrow keys, pass with J, hold K to charge a shot, tackle with J when defending."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
