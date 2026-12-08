@@ -112,6 +112,8 @@ function goalkeeperPlay(state, dt) {
           b.shot = false; b.intended = null; b.lastTouch = gk.team;
           showBanner(state, 'PARRIED!', 'What a stop from the keeper', 1.4);
         }
+        state.hitStop = Math.max(state.hitStop, 0.09);
+        burst(state, b.x, b.y, ['#ffffff', '#ffd166', '#a8dadc'], 22, 0.7, 200);
         sfx.save();
         setExcitement(0.85);
         return;
@@ -184,6 +186,7 @@ function goalScored(state, team) {
   for (const p of state.players) if (p.team === team) p.celebrate = 1;
   burst(state, b.x, b.y, [state.kits[team].shirt, state.kits[team].trim, '#ffffff', '#ffd166'], 130, 1.15);
   state.shake = team === 0 ? 9 : 5;
+  state.hitStop = Math.max(state.hitStop, 0.12);
   sfx.goal();
   setExcitement(1);
   return team === 0 ? 'goal-ember' : 'goal-foe';
@@ -225,6 +228,15 @@ function stepBall(state, dt) {
     b.vx = p.vx; b.vy = p.vy;
     b.z = 0; b.vz = 0;
     b.spin += Math.hypot(p.vx, p.vy) * dt * 0.04;
+    // Grass puffs at a sprinting carrier's heels.
+    if (p.sprinting && state.rng() < dt * 22) {
+      state.particles.push({
+        x: p.x - Math.cos(p.dir) * 12, y: p.y + 13,
+        vx: -p.vx * 0.25 + (state.rng() - 0.5) * 30, vy: -20 - state.rng() * 30,
+        life: 0.4, age: 0, size: 3 + state.rng() * 3,
+        color: '#8fd07a', rot: 0, vr: 0, gravity: 160,
+      });
+    }
     // Dribbling over a line is out of play (or a goal) just like a loose ball.
     if (b.x < PITCH.x - 4 || b.x > PITCH.right + 4 || b.y < PITCH.y - 4 || b.y > PITCH.bottom + 4) {
       b.owner = null;
@@ -246,6 +258,18 @@ function stepBall(state, dt) {
   const damp = Math.exp(-friction * dt);
   b.vx *= damp; b.vy *= damp;
   b.spin += Math.hypot(b.vx, b.vy) * dt * 0.045;
+  // Ember trail on a struck ball.
+  if (b.shot && Math.hypot(b.vx, b.vy) > 520 && state.rng() < 0.85) {
+    state.particles.push({
+      x: b.x, y: b.y - b.z * 0.55,
+      vx: -b.vx * 0.06 + (state.rng() - 0.5) * 40,
+      vy: -b.vy * 0.06 + (state.rng() - 0.5) * 40,
+      life: 0.32 + state.rng() * 0.25, age: 0,
+      size: 3 + state.rng() * 4,
+      color: ['#ffd166', '#f2542d', '#fff3d6'][Math.floor(state.rng() * 3)],
+      rot: state.rng() * Math.PI, vr: 0, gravity: -60,
+    });
+  }
 
   postCollision(state);
   goalkeeperPlay(state, dt);
@@ -258,7 +282,11 @@ function stepBall(state, dt) {
   for (const p of state.players) {
     if (p.role === 'GK' || p.kickCd > 0) continue;
     if (dist(p.x, p.y, b.x, b.y) < 21 && b.z < 30) {
-      const canTrap = speed < (b.intended === p ? 610 : 450);
+      // Lower difficulties forgive a heavier first touch for Ember receivers.
+      const trapLimit = b.intended === p
+        ? (p.team === 0 ? [700, 620, 560][state.difficultyIdx] : 610)
+        : 450;
+      const canTrap = speed < trapLimit;
       if (canTrap) { captureBall(state, p); return null; }
       if (speed >= 470) {
         // Blocked: ricochet off the defender.

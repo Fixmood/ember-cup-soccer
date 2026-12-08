@@ -138,8 +138,18 @@ export function planTargets(state, dt) {
       }
     }
     if (pressers.has(p) && b.owner && b.owner.team === 0) {
-      // Close down the carrier, aiming slightly goal-side.
+      // Close down the carrier, aiming slightly goal-side. On Legend the second
+      // presser instead screens the likeliest passing lane.
       const carrier = b.owner;
+      const presserList = [...pressers];
+      if (state.difficultyIdx === 2 && presserList[1] === p) {
+        const outlet = nearestOutfield(state, 0, carrier.x, carrier.y, carrier);
+        p.target = outlet
+          ? { x: carrier.x + (outlet.x - carrier.x) * 0.42, y: carrier.y + (outlet.y - carrier.y) * 0.42 }
+          : { x: carrier.x + 14, y: carrier.y };
+        p.wantSpeed = 1;
+        continue;
+      }
       p.target = { x: carrier.x + 14, y: carrier.y };
       p.wantSpeed = 1;
       if (dist(p.x, p.y, carrier.x, carrier.y) < 52 && p.tackleCd <= 0

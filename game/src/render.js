@@ -58,6 +58,19 @@ function drawStadium(ctx, state) {
     ctx.fill();
   }
 
+  // Ember motes drifting up from the stands, the cup's namesake.
+  for (let i = 0; i < 46; i++) {
+    const seedX = (i * 173.3) % VIEW.w;
+    const rise = (state.time * (14 + (i % 5) * 5) + i * 97) % (VIEW.h + 40);
+    const mx = seedX + Math.sin(state.time * 0.9 + i * 1.7) * 16;
+    const my = VIEW.h + 20 - rise;
+    if (mx > PITCH.x - 20 && mx < PITCH.right + 20 && my > PITCH.y - 20 && my < PITCH.bottom + 20) continue;
+    ctx.fillStyle = i % 3 ? 'rgba(255,150,60,0.75)' : 'rgba(255,209,102,0.9)';
+    ctx.beginPath();
+    ctx.arc(mx, my, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Ad boards around the pitch.
   const boards = ['EMBER CUP', 'PLAY BOLD', 'SEVEN-A-SIDE', 'SHOOT YOUR SHOT', 'EMBER CUP', 'PLAY BOLD'];
   ctx.font = `800 17px ${FONT}`;
@@ -181,7 +194,7 @@ function drawPlayer(ctx, state, p) {
   ctx.ellipse(p.x, p.y + 15, 14, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Controlled marker.
+  // Controlled marker, with stamina and shot-charge arcs at their feet.
   if (p === state.controlled && state.phase === 'play') {
     const pulse = 19 + Math.sin(state.time * 6) * 2;
     ctx.strokeStyle = '#ffe45e';
@@ -189,6 +202,20 @@ function drawPlayer(ctx, state, p) {
     ctx.beginPath();
     ctx.ellipse(p.x, p.y + 13, pulse, pulse * 0.42, 0, 0, Math.PI * 2);
     ctx.stroke();
+    // Stamina arc (green to red as it drains).
+    ctx.strokeStyle = p.stamina > 0.25 ? '#57cc99' : '#ef476f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 13, 24, 10, 0, Math.PI * 0.15, Math.PI * (0.15 + 0.7 * clamp(p.stamina, 0, 1)));
+    ctx.stroke();
+    // Charge arc fills toward the strike while K is held.
+    if (state.charging) {
+      ctx.strokeStyle = state.charge > 0.85 ? '#ef476f' : '#ffd166';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 13, 29, 12.5, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(state.charge, 0, 1));
+      ctx.stroke();
+    }
     ctx.fillStyle = '#ffe45e';
     ctx.beginPath();
     ctx.moveTo(p.x, y - 40 + Math.sin(state.time * 6) * 2);
@@ -293,8 +320,8 @@ function drawBall(ctx, state) {
   ctx.beginPath();
   ctx.arc(b.x, by, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(20,24,32,0.55)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(20,24,32,0.8)';
+  ctx.lineWidth = 1.6;
   ctx.stroke();
   // Pentagons.
   ctx.fillStyle = '#1c2230';
@@ -662,6 +689,14 @@ export function render(ctx, state) {
   }
   ctx.restore();
 
+  if (state.goldenGoal && state.phase === 'play') {
+    const pulse = 0.5 + Math.sin(state.time * 5) * 0.22;
+    const vg = ctx.createRadialGradient(VIEW.w / 2, VIEW.h / 2, VIEW.h * 0.42, VIEW.w / 2, VIEW.h / 2, VIEW.w * 0.62);
+    vg.addColorStop(0, 'rgba(242,84,45,0)');
+    vg.addColorStop(1, `rgba(242,84,45,${0.34 * pulse + 0.14})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  }
   if (state.phase !== 'title') drawHud(ctx, state);
   drawBanner(ctx, state);
   if (state.phase === 'title') drawTitle(ctx, state);

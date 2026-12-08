@@ -1,7 +1,7 @@
 // Ball actions shared by the human and the AI: pass, through ball, shoot, tackle.
 
 import { PITCH, GOAL, clamp, dist } from './config.js';
-import { teamPlayers } from './world.js';
+import { teamPlayers, burst } from './world.js';
 import { sfx } from './audio.js';
 
 export function goalMouth(teamAttacking) {
@@ -72,6 +72,8 @@ export function shootBall(state, player, power, aimY = null) {
   b.intended = null;
   b.shooter = player;
   state.stats[player.team].shots++;
+  state.hitStop = Math.max(state.hitStop, 0.045 + power * 0.05);
+  burst(state, b.x, b.y, ['#ffd166', '#f2542d', '#fff3d6'], 10 + Math.round(power * 16), 0.55, 120);
   sfx.kick(0.35 + power * 0.65);
   return true;
 }
@@ -94,6 +96,8 @@ export function tackle(state, player) {
   const d = dist(player.x, player.y, carrier.x, carrier.y);
   if (d < 46) {
     state.stats[player.team].tackles++;
+    state.hitStop = Math.max(state.hitStop, 0.05);
+    burst(state, carrier.x, carrier.y + 10, ['#7bc96f', '#4e9b47', '#d9f2c2'], 14, 0.5, 260);
     if (state.rng() < 0.55) {
       b.owner = player;
       b.lastTouch = player.team;

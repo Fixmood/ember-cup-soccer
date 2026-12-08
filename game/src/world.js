@@ -48,6 +48,7 @@ export function createMatch({ difficulty = 1, duration = 1, cupRound = 0, seed =
     banner: '', bannerSub: '', bannerT: 0,
     particles: [],
     shake: 0,
+    hitStop: 0,
     charge: 0, charging: false,
     stats: [
       { shots: 0, onTarget: 0, passes: 0, tackles: 0, possession: 0 },
@@ -117,7 +118,7 @@ export function clockLabel(state) {
   return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
 
-export function burst(state, x, y, colors, count = 90, power = 1) {
+export function burst(state, x, y, colors, count = 90, power = 1, gravity = 340) {
   for (let i = 0; i < count; i++) {
     const a = state.rng() * Math.PI * 2;
     const sp = (60 + state.rng() * 320) * power;
@@ -131,7 +132,7 @@ export function burst(state, x, y, colors, count = 90, power = 1) {
       color: colors[Math.floor(state.rng() * colors.length)],
       rot: state.rng() * Math.PI,
       vr: (state.rng() - 0.5) * 14,
-      gravity: 340,
+      gravity,
     });
   }
 }

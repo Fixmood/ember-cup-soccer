@@ -35,6 +35,7 @@ function beginKickoff(kickTeam, sub = '') {
   state.phase = 'kickoff';
   state.phaseT = 1.25;
   showBanner(state, 'KICK OFF', sub, 1.6);
+  if (state.clock === 0) showMessage(state, 'WASD move · Shift sprint · J pass · hold K to shoot', 4.5);
   announce(`Kick off. Ember FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
 }
 
@@ -156,7 +157,13 @@ function advanceFromFulltime() {
   else newMatch(state.cupRound);
 }
 
-function update(dt) {
+function update(rawDt) {
+  // Hit-stop: a brief slow-motion beat on shots, tackles, saves and goals.
+  let dt = rawDt;
+  if (state.hitStop > 0) {
+    state.hitStop = Math.max(0, state.hitStop - rawDt);
+    dt = rawDt * 0.14;
+  }
   state.time += dt;
   state.bannerT = Math.max(0, state.bannerT - dt);
   state.messageT = Math.max(0, state.messageT - dt);
@@ -207,6 +214,10 @@ function update(dt) {
     return;
   }
   if (state.phase === 'goal') {
+    // Celebration is skippable once it has had its moment.
+    if (state.phaseT < 2.4 && (pressed('Enter', 'Space', 'KeyJ') || input.mouse.clicked)) {
+      state.phaseT = 0;
+    }
     state.phaseT -= dt;
     // Ball settles in the net.
     state.ball.vx *= Math.exp(-3 * dt);
@@ -271,6 +282,8 @@ function setupShotScene(name) {
   if (name === 'play') {
     state.charging = true;
     state.charge = 0.58;
+    burst(state, carrier.x + 26, carrier.y + 8, ['#ffd166', '#f2542d', '#fff3d6'], 26, 0.6, 90);
+    for (let i = 0; i < 14; i++) updateParticles(state, 1 / 60);
     state.aimPoint = { x: PITCH.right, y: GOAL.top + 26 };
     showMessage(state, 'Hold K to charge — release to shoot for the corner', 99);
   } else if (name === 'goal') {
