@@ -1,10 +1,10 @@
-# ember-cup-soccer
+# CINDERLINE — Six Seconds to Glory
 
 [![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Fixmood/ember-cup-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Fixmood/ember-cup-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-Ember Cup is an original seven-a-side browser soccer game with an ember-lit stadium identity: drifting sparks over the stands, ad boards, a reacting crowd, and a golden trophy waiting at the end of the run. You lead Ember FC through a three-match cup — quarter-final, semi-final, final — and every opponent plays differently:
+Cinderline is an original seven-a-side browser soccer game built around one hook: **Ember Overload**. Pass, press, ignite, strike — six seconds of flame-trailed pace and power when the meter fills. It has an ember-lit stadium identity: drifting sparks over the stands, ad boards, a reacting crowd, and a golden trophy waiting at the end of the run. You lead Ember FC through a three-match cup — quarter-final, semi-final, final — and every opponent plays differently:
 
 - **Harbor Tide** (quarter-final) are balanced and patient.
 - **Granite Rovers** (semi-final) are physical: they recover from tackles faster and lean on you.

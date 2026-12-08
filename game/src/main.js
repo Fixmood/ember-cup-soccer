@@ -1,4 +1,4 @@
-// Ember Cup Soccer — game loop, phases, human controls, menus, screenshot scenes.
+// Cinderline Soccer — game loop, phases, human controls, menus, screenshot scenes.
 
 import { VIEW, PITCH, GOAL, CUP_ROUNDS, clamp } from './config.js';
 import { createMatch, resetKickoff, nearestOutfield, showBanner, showMessage, burst, updateParticles } from './world.js';
@@ -311,28 +311,29 @@ function setupShotScene(name) {
   state.controlled = carrier;
   carrier.stamina = 0.72;
   if (name === 'play') {
-    // The strike has just left the boot: ember trail, keeper at full stretch.
-    state.overloadT = 4.2;
-    state.ember = 70;
-    state.ball.owner = null;
-    state.ball.shot = true;
-    state.ball.shooter = carrier;
-    state.ball.x = 1032; state.ball.y = 332; state.ball.z = 14;
-    state.ball.vx = 920; state.ball.vy = -70;
+    // Cover frame: Ember Overload ignited, carrier in a flame aura at full
+    // charge, keeper set, defender closing — six seconds to glory.
+    state.overloadT = 5.4;
+    state.ember = 90;
+    state.charging = true;
+    state.charge = 1;
+    state.ball.owner = carrier;
+    state.ball.x = carrier.x + 26; state.ball.y = carrier.y + 4;
     const gk = state.players.find((q) => q.team === 1 && q.role === 'GK');
-    gk.x = 1146; gk.y = 348; gk.dive = 1; gk.diveDir = -1;
-    for (let i = 0; i < 30; i++) {
+    gk.x = 1146; gk.y = 356; gk.dive = 0.55; gk.diveDir = -1;
+    for (let i = 0; i < 42; i++) {
       state.particles.push({
-        x: 1032 - i * 7, y: 332 + i * 0.6 + (state.rng() - 0.5) * 12,
-        vx: -60, vy: (state.rng() - 0.5) * 30,
-        life: 0.5, age: i * 0.012, size: 3 + state.rng() * 5,
+        x: carrier.x - 16 - i * 2.2, y: carrier.y + 10 + (state.rng() - 0.5) * 26,
+        vx: -70, vy: -30 - state.rng() * 40,
+        life: 0.55, age: i * 0.01, size: 3 + state.rng() * 6,
         color: ['#ffd166', '#f2542d', '#fff3d6'][i % 3],
-        rot: 0, vr: 0, gravity: -40,
+        rot: 0, vr: 0, gravity: -70,
       });
     }
-    burst(state, carrier.x + 24, carrier.y + 8, ['#ffd166', '#f2542d', '#fff3d6'], 22, 0.55, 90);
+    burst(state, carrier.x + 28, carrier.y + 8, ['#ffd166', '#f2542d', '#fff3d6'], 24, 0.55, 90);
     for (let i = 0; i < 8; i++) updateParticles(state, 1 / 60);
-    showMessage(state, 'EMBER OVERLOAD — pace and power up!', 99);
+    state.aimPoint = { x: PITCH.right, y: GOAL.top + 24 };
+    showMessage(state, 'EMBER OVERLOAD · 6 SECONDS — FULL POWER!', 99);
   } else if (name === 'goal') {
     state.score = [3, 1];
     state.phase = 'goal';

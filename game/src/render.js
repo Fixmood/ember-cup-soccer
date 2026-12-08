@@ -72,7 +72,7 @@ function drawStadium(ctx, state) {
   }
 
   // Ad boards around the pitch.
-  const boards = ['EMBER CUP', 'PLAY BOLD', 'SEVEN-A-SIDE', 'SHOOT YOUR SHOT', 'EMBER CUP', 'PLAY BOLD'];
+  const boards = ['CINDERLINE', 'PASS · PRESS · IGNITE', 'SIX SECONDS TO GLORY', 'SHOOT YOUR SHOT', 'CINDERLINE', 'PLAY BOLD'];
   ctx.font = `800 17px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -87,7 +87,7 @@ function drawStadium(ctx, state) {
       ctx.fillStyle = '#ffffff';
       ctx.fillText(text, x + bw / 2, PITCH.y - 17);
     }
-    if (i !== 0 && i !== 1 && i !== 5) {
+    if (i !== 0 && i !== 1 && i !== 2 && i !== 3 && i !== 5) {
       ctx.fillStyle = i % 2 ? '#13294b' : '#f2542d';
       ctx.fillRect(x, PITCH.bottom + 6, bw - 3, 24);
       ctx.fillStyle = '#ffffff';
@@ -205,6 +205,18 @@ function drawPlayer(ctx, state, p) {
   const y = p.y - celebrateBounce;
   const speed = Math.hypot(p.vx, p.vy);
 
+  // Overload aura: the Ember carrier burns inside a flame halo.
+  if (p.team === 0 && state.overloadT > 0 && state.ball.owner === p) {
+    const pulse = 1 + Math.sin(state.time * 10) * 0.14;
+    const aura = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 62 * pulse);
+    aura.addColorStop(0, 'rgba(255,209,102,0.75)');
+    aura.addColorStop(0.55, 'rgba(242,84,45,0.45)');
+    aura.addColorStop(1, 'rgba(242,84,45,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 62 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // Shadow.
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
@@ -399,7 +411,7 @@ function drawHud(ctx, state) {
   ctx.fill();
   ctx.fillStyle = '#ffd166';
   ctx.font = `800 17px ${FONT}`;
-  ctx.fillText(`EMBER CUP · ${state.foe.label.toUpperCase()}`, VIEW.w - 163, 42);
+  ctx.fillText(`CINDERLINE · ${state.foe.label.toUpperCase()}`, VIEW.w - 163, 42);
   ctx.fillStyle = '#dfe6f2';
   ctx.font = `600 14px ${FONT}`;
   ctx.fillText(`${a.name} vs ${c.name} · ${state.difficulty.label}`, VIEW.w - 163, 64);
@@ -573,34 +585,35 @@ function drawTitle(ctx, state) {
   ctx.font = `900 96px ${FONT}`;
   ctx.lineWidth = 14;
   ctx.strokeStyle = 'rgba(10,13,28,0.9)';
-  ctx.strokeText('EMBER CUP', VIEW.w / 2, 150);
+  ctx.strokeText('CINDERLINE', VIEW.w / 2, 150);
   const grad = ctx.createLinearGradient(0, 100, 0, 200);
   grad.addColorStop(0, '#ffe45e');
   grad.addColorStop(0.55, '#f2542d');
   grad.addColorStop(1, '#c73e1d');
   ctx.fillStyle = grad;
-  ctx.fillText('EMBER CUP', VIEW.w / 2, 150);
+  ctx.fillText('CINDERLINE', VIEW.w / 2, 150);
   ctx.font = `800 30px ${FONT}`;
   ctx.fillStyle = '#ffffff';
   ctx.fillText('S E V E N - A - S I D E   S O C C E R', VIEW.w / 2, 216);
+  ctx.font = `900 24px ${FONT}`;
+  ctx.fillStyle = '#ffd166';
+  ctx.fillText('PASS.  PRESS.  IGNITE.  STRIKE.', VIEW.w / 2, 248);
   ctx.font = `600 19px ${FONT}`;
   ctx.fillStyle = '#dfe6f2';
-  ctx.fillText(`Win three matches to lift the cup. First up: ${state.foe.label} vs ${state.foe.foe}.`, VIEW.w / 2, 256);
+  ctx.fillText(`Six seconds to glory: stoke the ember, ignite, strike. First up: ${state.foe.label} vs ${state.foe.foe}.`, VIEW.w / 2, 282);
 
   // Controls card.
   ctx.fillStyle = 'rgba(10,13,28,0.88)';
-  roundRect(ctx, 300, 288, 680, 118, 16);
+  roundRect(ctx, 300, 306, 680, 64, 16);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.stroke();
   ctx.font = `700 17px ${FONT}`;
   ctx.fillStyle = '#ffffff';
   const lines = [
-    'Move  WASD        Sprint  Shift        Pass  J        Through  L        Switch  Space',
-    'Shoot  hold & release K — aim with mouse or movement, click to shoot',
-    'Tackle  J defending        Stoke EMBER with passes & tackles to ignite OVERLOAD',
+    'WASD move · Shift sprint · J pass · L through · hold K to shoot · J tackle',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, VIEW.w / 2, 322 + i * 30));
+  lines.forEach((line, i) => ctx.fillText(line, VIEW.w / 2, 338 + i * 30));
 
   ctx.font = `800 15px ${FONT}`;
   ctx.fillStyle = '#ffd166';
@@ -615,7 +628,7 @@ function drawTitle(ctx, state) {
   }
 }
 
-// The Ember Cup itself: a gold cup with an ember gem, drawn for champions.
+// The Cinderline cup itself: a gold cup with an ember gem, drawn for champions.
 function drawTrophy(ctx, cx, cy) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -674,7 +687,7 @@ function drawFulltime(ctx, state) {
   ctx.font = `600 20px ${FONT}`;
   ctx.fillStyle = '#dfe6f2';
   const sub = champion
-    ? 'Ember FC lift the Ember Cup. What a run.'
+    ? 'Ember FC lift the Cinderline cup. What a run.'
     : won
       ? `Through to the ${CUP_ROUNDS[state.cupRound + 1].label.toLowerCase()} — ${CUP_ROUNDS[state.cupRound + 1].foe} await.`
       : 'The cup run ends here. Run it back.';
@@ -768,6 +781,30 @@ export function render(ctx, state) {
     vg.addColorStop(0, 'rgba(242,84,45,0)');
     vg.addColorStop(1, `rgba(242,84,45,${0.34 * pulse + 0.14})`);
     ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  }
+  // Ember Overload state: the pitch itself smoulders — glowing touchlines,
+  // centre circle and a fiery edge vignette, unmistakable at a glance.
+  if (state.overloadT > 0 && state.phase === 'play') {
+    const pulse = 0.65 + Math.sin(state.time * 7) * 0.35;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,${Math.round(110 + pulse * 60)},30,${0.55 + pulse * 0.4})`;
+    ctx.lineWidth = 5;
+    ctx.shadowColor = '#f2542d';
+    ctx.shadowBlur = 22 * pulse;
+    ctx.strokeRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
+    ctx.beginPath();
+    ctx.moveTo(PITCH.cx, PITCH.y);
+    ctx.lineTo(PITCH.cx, PITCH.bottom);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(PITCH.cx, PITCH.cy, 78, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    const fire = ctx.createRadialGradient(VIEW.w / 2, VIEW.h / 2, VIEW.h * 0.4, VIEW.w / 2, VIEW.h / 2, VIEW.w * 0.64);
+    fire.addColorStop(0, 'rgba(242,84,45,0)');
+    fire.addColorStop(1, `rgba(242,84,45,${0.22 + pulse * 0.16})`);
+    ctx.fillStyle = fire;
     ctx.fillRect(0, 0, VIEW.w, VIEW.h);
   }
   // Stadium light: a soft centre spotlight falling off to dark corners.

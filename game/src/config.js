@@ -1,4 +1,4 @@
-// Ember Cup Soccer — shared constants: pitch geometry, kits, difficulty, cup rounds.
+// Cinderline Soccer — shared constants: pitch geometry, kits, difficulty, cup rounds.
 
 export const VIEW = { w: 1280, h: 720 };
 
