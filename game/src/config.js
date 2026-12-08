@@ -17,7 +17,7 @@ export const BALL_R = 8;
 
 export const TEAMS = [
   {
-    name: 'Ember FC', short: 'EMB',
+    name: 'Cinderline FC', short: 'CIN',
     shirt: '#f2542d', shirtDark: '#c73e1d', trim: '#ffd166',
     shorts: '#232946', skin: ['#f2c29b', '#c68642', '#8d5524', '#ffdbac'],
     hair: ['#2b2118', '#4a2c14', '#111111', '#7a4a21'],

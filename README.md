@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Fixmood/ember-cup-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Fixmood/ember-cup-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-Cinderline is an original seven-a-side browser soccer game built around one hook: **Ember Overload**. Pass, press, ignite, strike — six seconds of flame-trailed pace and power when the meter fills. It has an ember-lit stadium identity: drifting sparks over the stands, ad boards, a reacting crowd, and a golden trophy waiting at the end of the run. You lead Ember FC through a three-match cup — quarter-final, semi-final, final — and every opponent plays differently:
+Cinderline is an original seven-a-side browser soccer game built around one hook: **Ember Overload**. Pass, press, ignite, strike — six seconds of flame-trailed pace and power when the meter fills. It has an ember-lit stadium identity: drifting sparks over the stands, ad boards, a reacting crowd, and a golden trophy waiting at the end of the run. You lead Cinderline FC through a three-match cup — quarter-final, semi-final, final — and every opponent plays differently:
 
 - **Harbor Tide** (quarter-final) are balanced and patient.
 - **Granite Rovers** (semi-final) are physical: they recover from tackles faster and lean on you.
@@ -16,7 +16,7 @@ Shape moves with passes and through balls — teammates make support runs to ope
 
 **Ember Overload** is the signature hook: completed passes, tackles won and shots on target stoke the EMBER meter, and at full it ignites for six seconds of extra pace, a flame trail, and heavier shots — a reason to keep the ball moving and press with intent.
 
-The full match frame is here: live scoreboard and 90-minute clock, cup-round HUD, mini radar, throw-ins, corners, goal kicks, diving goalkeepers who hold or parry, posts, golden goal with a fiery vignette when a knockout match is level, and full-time stats (shots, on target, passes, tackles, possession). Win the final and Ember FC lift the cup.
+The full match frame is here: live scoreboard and 90-minute clock, cup-round HUD, mini radar, throw-ins, corners, goal kicks, diving goalkeepers who hold or parry, posts, golden goal with a fiery vignette when a knockout match is level, and full-time stats (shots, on target, passes, tackles, possession). Win the final and Cinderline FC lift the cup.
 
 ## Difficulty
 

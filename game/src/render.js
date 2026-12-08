@@ -52,11 +52,13 @@ function drawStadium(ctx, state) {
   const bounce = 0.6 + (state.excitement || 0.2) * 2.6;
   for (const dot of crowd) {
     const y = dot.y + Math.sin(state.time * 3.4 + dot.ph) * bounce * 0.55;
+    ctx.globalAlpha = 0.55;
     ctx.fillStyle = dot.c;
     ctx.beginPath();
-    ctx.arc(dot.x, y, dot.r, 0, Math.PI * 2);
+    ctx.arc(dot.x, y, dot.r * 0.85, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 
   // Ember motes drifting up from the stands, the cup's namesake.
   for (let i = 0; i < 46; i++) {
@@ -71,7 +73,8 @@ function drawStadium(ctx, state) {
     ctx.fill();
   }
 
-  // Ad boards around the pitch.
+  // Ad boards around the pitch (hidden behind title/full-time posters).
+  if (state.phase === 'title' || state.phase === 'fulltime') return;
   const boards = ['CINDERLINE', 'PASS · PRESS · IGNITE', 'SIX SECONDS TO GLORY', 'SHOOT YOUR SHOT', 'CINDERLINE', 'PLAY BOLD'];
   ctx.font = `800 17px ${FONT}`;
   ctx.textAlign = 'center';
@@ -473,12 +476,12 @@ function drawHud(ctx, state) {
   if (state.messageT > 0) {
     ctx.fillStyle = 'rgba(10,13,28,0.85)';
     const w = ctx.measureText(state.message).width + 90;
-    roundRect(ctx, VIEW.w / 2 - w / 2, 92, w, 34, 17);
+    roundRect(ctx, VIEW.w / 2 - w / 2, PITCH.y + 10, w, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.font = `700 16px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(state.message, VIEW.w / 2, 110);
+    ctx.fillText(state.message, VIEW.w / 2, PITCH.y + 28);
   }
 }
 
@@ -687,7 +690,7 @@ function drawFulltime(ctx, state) {
   ctx.font = `600 20px ${FONT}`;
   ctx.fillStyle = '#dfe6f2';
   const sub = champion
-    ? 'Ember FC lift the Cinderline cup. What a run.'
+    ? 'Cinderline FC lift the Cinderline cup. What a run.'
     : won
       ? `Through to the ${CUP_ROUNDS[state.cupRound + 1].label.toLowerCase()} — ${CUP_ROUNDS[state.cupRound + 1].foe} await.`
       : 'The cup run ends here. Run it back.';

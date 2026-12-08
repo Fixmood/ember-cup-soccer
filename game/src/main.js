@@ -27,7 +27,7 @@ function announce(text) { if (statusEl) statusEl.textContent = text; }
 function newMatch(cupRound) {
   settings = { ...settings, cupRound };
   state = createMatch(settings);
-  beginKickoff(0, `${state.foe.label} — Ember FC vs ${state.foe.foe}`);
+  beginKickoff(0, `${state.foe.label} — Cinderline FC vs ${state.foe.foe}`);
 }
 
 function beginKickoff(kickTeam, sub = '') {
@@ -40,7 +40,7 @@ function beginKickoff(kickTeam, sub = '') {
   state.phaseT = 0.9;
   showBanner(state, 'KICK OFF', sub, 1.6);
   if (state.clock === 0) showMessage(state, 'WASD move · Shift sprint · J pass · hold K to shoot', 4.5);
-  announce(`Kick off. Ember FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
+  announce(`Kick off. Cinderline FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
 }
 
 function enterFulltime() {
@@ -55,7 +55,7 @@ function enterFulltime() {
   sfx.whistle(3);
   setExcitement(won ? 1 : 0.25);
   if (won) burst(state, PITCH.cx, PITCH.cy - 60, ['#ffd166', '#f2542d', '#ffffff', '#57cc99'], 180, 1.3);
-  announce(`Full time. Ember FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
+  announce(`Full time. Cinderline FC ${state.score[0]}, ${state.kits[1].name} ${state.score[1]}.`);
 }
 
 function onGoal(team) {
@@ -335,18 +335,19 @@ function setupShotScene(name) {
     state.aimPoint = { x: PITCH.right, y: GOAL.top + 24 };
     showMessage(state, 'EMBER OVERLOAD · 6 SECONDS — FULL POWER!', 99);
   } else if (name === 'goal') {
-    state.score = [3, 1];
+    state.score = [1, 0];
+    state.clock = state.matchSeconds * 0.38;
     state.phase = 'goal';
     state.phaseT = 2.7;
     state.ball.owner = null;
-    state.ball.x = PITCH.right + 26; state.ball.y = GOAL.top + 34;
+    state.ball.x = PITCH.right + 34; state.ball.y = GOAL.top + 30;
     const beatenGk = state.players.find((q) => q.team === 1 && q.role === 'GK');
     beatenGk.x = 1128; beatenGk.y = 438; beatenGk.dive = 1; beatenGk.diveDir = 1;
     state.lastScorer = carrier;
     for (const p of state.players) if (p.team === 0) p.celebrate = 1;
     burst(state, state.ball.x, state.ball.y, ['#f2542d', '#ffd166', '#ffffff', '#57cc99'], 150, 1.15);
     for (let i = 0; i < 26; i++) updateParticles(state, 1 / 60);
-    showBanner(state, 'GOAL!', 'No. 9 scores for Ember FC · 3 - 1', 99);
+    showBanner(state, 'GOAL!', 'No. 9 scores for Cinderline FC · 1 - 0', 99);
   } else if (name === 'fulltime') {
     state.cupRound = 2;
     state.foe = CUP_ROUNDS[2];
