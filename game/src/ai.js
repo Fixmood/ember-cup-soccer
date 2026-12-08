@@ -150,8 +150,14 @@ export function planTargets(state, dt) {
         p.wantSpeed = 1;
         continue;
       }
-      p.target = { x: carrier.x + 14, y: carrier.y };
-      p.wantSpeed = 1;
+      // Intercept the carrier's path rather than chasing their heels: aim at
+      // where they will be, goal-side, so a straight sprint runs into a body.
+      const lead = 0.34 + diff.aiReact * 0.22;
+      p.target = {
+        x: clamp(carrier.x + carrier.vx * lead + 16, PITCH.x + 12, PITCH.right - 12),
+        y: clamp(carrier.y + carrier.vy * lead, PITCH.y + 12, PITCH.bottom - 12),
+      };
+      p.wantSpeed = 1.12;
       if (dist(p.x, p.y, carrier.x, carrier.y) < 52 && p.tackleCd <= 0
           && state.rng() < dt * 1.5 * diff.aiReact) {
         tackle(state, p);
